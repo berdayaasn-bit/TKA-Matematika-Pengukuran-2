@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi TKA 2026 - Edisi Luar Angkasa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --space-dark: #0f172a;
+            --space-light: #1e293b;
+            --accent-gold: #fbbf24;
+            --accent-blue: #38bdf8;
+            --text-main: #f8fafc;
+            --card-bg: rgba(30, 41, 59, 0.95); 
+            --correct: #22c55e;
+            --wrong: #ef4444;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #020617;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 3px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 3px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Container Utama */
+        .quiz-wrapper {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.1);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #312e81, #4338ca);
+            padding: 25px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-gold);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif; /* Font Sci-Fi */
+            margin: 0;
+            font-size: 1.6rem;
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            letter-spacing: 2px;
+        }
+
+        /* Progress Bar */
+        .progress-bar-bg {
+            background: #1e1b4b;
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-blue), #818cf8);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        .question-area {
+            padding: 25px;
+        }
+
+        .q-badge {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            border: 1px solid #818cf8;
+            letter-spacing: 1px;
+        }
+
+        /* AREA VISUAL (Kotak Gambar) */
+        .visual-container {
+            width: 100%;
+            height: 180px;
+            background: #f8fafc; /* Tetap putih agar SVG terlihat jelas */
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            border: 3px solid #334155;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Label di pojok gambar */
+        .visual-container::after {
+            content: 'SCANNING...';
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            color: #64748b;
+        }
+
+        .visual-img {
+            max-width: 90%;
+            max-height: 90%;
+            font-size: 4rem; /* Emoji Besar */
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .options-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            position: relative;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--accent-blue);
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: var(--correct);
+            color: #4ade80;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--wrong);
+            color: #f87171;
+        }
+
+        .feedback-area {
+            margin-top: 25px;
+            padding: 20px;
+            background: #0f172a;
+            border-radius: 12px;
+            border: 1px solid var(--accent-blue);
+            display: none;
+            animation: slideUp 0.4s;
+        }
+        
+        .feedback-title {
+            color: var(--accent-blue);
+            margin: 0 0 10px 0;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        @keyframes slideUp {
+            from { opacity:0; transform: translateY(20px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, var(--accent-gold), #f59e0b);
+            color: #0f172a;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            margin-top: 25px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+            text-transform: uppercase;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.6);
+        }
+
+        /* RESULT PAGE */
+        .result-area {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+        }
+        
+        .astronaut-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .score-big {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            color: var(--accent-gold);
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.8);
+            margin: 10px 0;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+    <div class="header" id="header-el">
+        <h1>🚀 MISI TKA 2026</h1>
+    </div>
+    <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress"></div>
+    </div>
+
+    <div class="question-area" id="quiz-screen">
+        <div class="q-badge" id="q-num">DATA 01 / 30</div>
+        
+        <!-- VISUAL CONTAINER -->
+        <div class="visual-container" id="visual-box">
+            <!-- Gambar injected via JS -->
+        </div>
+
+        <div class="question-text" id="q-text">Mengunduh data soal...</div>
+        
+        <div class="options-list" id="opts-list"></div>
+
+        <div class="feedback-area" id="feedback">
+            <h3 class="feedback-title">📟 DATA ANALISIS:</h3>
+            <div id="feed-content"></div>
+        </div>
+
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">LANJUT MISI ▶</button>
+    </div>
+
+    <div class="result-area" id="result-screen">
+        <div class="astronaut-icon">👨‍🚀</div>
+        <h1>MISI SELESAI!</h1>
+        <p>Skor Kekuatan Kamu:</p>
+        <div class="score-big" id="final-score">0</div>
+        <p id="final-msg" style="color: #94a3b8;">Luar biasa, Kapten!</p>
+        <button class="next-btn" style="display:inline-block;" onclick="location.reload()">ULANGI MISI 🔄</button>
+    </div>
+</div>
+
+<script>
+    // --- 1. KOLEKSI VISUAL (SAMA DENGAN VERSI SEBELUMNYA) ---
+    const visuals = {
+        ribbon: '<div class="visual-img">🎀📏</div>',
+        scale: '<div class="visual-img">⚖️🌾</div>',
+        age: '<div class="visual-img">👴📅</div>',
+        bus: '<div class="visual-img">🚌💨</div>',
+        water: '<div class="visual-img">🚰💧</div>',
+        temp: '<div class="visual-img">🌡️🔥</div>',
+        map: '<div class="visual-img">🗺️📍</div>',
+        truck: '<div class="visual-img">🚚📦</div>',
+        clock: '<div class="visual-img">⏰📚</div>',
+        harvest: '<div class="visual-img">🚜🌾</div>',
+        tile: '<div class="visual-img">🧱🏠</div>',
+        run: '<div class="visual-img">🏃‍♂️🏟️</div>',
+        
+        // Geometri (SVG)
+        rect: '<svg width="200" height="120"><rect x="10" y="10" width="180" height="100" fill="#4fc3f7" stroke="#0277bd" stroke-width="4"/><text x="100" y="65" font-family="Arial" font-size="20" fill="white" text-anchor="middle">Persegi Panjang</text></svg>',
+        square: '<svg width="150" height="150"><rect x="15" y="15" width="120" height="120" fill="#ffb74d" stroke="#f57c00" stroke-width="4"/><text x="75" y="80" font-family="Arial" font-size="20" fill="white" text-anchor="middle">Persegi</text></svg>',
+        circle: '<svg width="150" height="150"><circle cx="75" cy="75" r="65" fill="#aed581" stroke="#558b2f" stroke-width="4"/><text x="75" y="80" font-family="Arial" font-size="20" fill="white" text-anchor="middle">Lingkaran</text></svg>',
+        triangle: '<svg width="160" height="140"><polygon points="80,10 150,130 10,130" fill="#ba68c8" stroke="#7b1fa2" stroke-width="4"/><text x="80" y="100" font-family="Arial" font-size="16" fill="white" text-anchor="middle">Segitiga</text></svg>',
+        kite: '<svg width="140" height="160"><polygon points="70,10 130,60 70,150 10,60" fill="#4db6ac" stroke="#00695c" stroke-width="3"/><line x1="70" y1="10" x2="70" y2="150" stroke="white" stroke-dasharray="4"/><line x1="10" y1="60" x2="130" y2="60" stroke="white" stroke-dasharray="4"/></svg>',
+        cube: '<svg width="150" height="150" viewBox="0 0 100 100"><path d="M10,30 L30,10 L80,10 L60,30 L10,30" fill="#90caf9" stroke="#1565c0"/><path d="M10,30 L60,30 L60,80 L10,80 L10,30" fill="#64b5f6" stroke="#1565c0"/><path d="M60,30 L80,10 L80,60 L60,80" fill="#42a5f5" stroke="#1565c0"/></svg>',
+        cylinder: '<svg width="100" height="140"><ellipse cx="50" cy="20" rx="40" ry="10" fill="#bdbdbd" stroke="#424242" stroke-width="2"/><path d="M10,20 v100 a40,10 0 0,0 80,0 v-100" fill="#e0e0e0" stroke="#424242" stroke-width="2"/><ellipse cx="50" cy="20" rx="40" ry="10" fill="none" stroke="#424242" stroke-width="2"/></svg>',
+        land: '<div class="visual-img">🏞️📐</div>',
+        truck_load: '<div class="visual-img">🚚⚖️</div>'
+    };
+
+    // --- 2. DATA SOAL (30 BUTIR) ---
+    const questions = [
+        { 
+            q: "Panjang pita merah 2,5 m, pita biru 18 dm, dan pita kuning 125 cm. Berapa cm panjang seluruh pita?", 
+            img: visuals.ribbon, 
+            opts: ["555 cm", "455 cm", "323 cm", "55,5 cm"], 
+            corr: 0, 
+            expl: "Ubah semua ke cm:<br>Merah: 2,5 m = 250 cm<br>Biru: 18 dm = 180 cm<br>Kuning: 125 cm<br>Total = 250+180+125 = 555 cm." 
+        },
+        { 
+            q: "Ibu membeli beras 5 kg, gula 20 ons, dan tepung terigu 1500 gram. Berapa kg berat seluruhnya?", 
+            img: visuals.scale, 
+            opts: ["8,5 kg", "7,5 kg", "22 kg", "85 kg"], 
+            corr: 0, 
+            expl: "Ubah ke kg:<br>Beras: 5 kg<br>Gula: 20 ons = 2 kg<br>Tepung: 1500 g = 1,5 kg<br>Total = 5 + 2 + 1,5 = 8,5 kg." 
+        },
+        { 
+            q: "Umur Kakek 7 windu kurang 2 tahun. Umur Ayah 4 dasawarsa lebih 3 tahun. Berapa selisih umur mereka?", 
+            img: visuals.age, 
+            opts: ["11 tahun", "13 tahun", "21 tahun", "9 tahun"], 
+            corr: 0, 
+            expl: "Kakek: (7x8)-2 = 54 tahun.<br>Ayah: (4x10)+3 = 43 tahun.<br>Selisih: 54 - 43 = 11 tahun." 
+        },
+        { 
+            q: "Bus berangkat 06.30 tiba 09.15. Kecepatan 60 km/jam. Jarak tempuh?", 
+            img: visuals.bus, 
+            opts: ["165 km", "150 km", "180 km", "135 km"], 
+            corr: 0, 
+            expl: "Waktu = 09.15 - 06.30 = 2 jam 45 menit = 2,75 jam.<br>Jarak = 60 x 2,75 = 165 km." 
+        },
+        { 
+            q: "Luas persegi panjang 120 cm². Lebarnya 8 cm. Berapa kelilingnya?", 
+            img: visuals.rect, 
+            opts: ["46 cm", "23 cm", "30 cm", "60 cm"], 
+            corr: 0, 
+            expl: "Panjang = Luas:Lebar = 120:8 = 15 cm.<br>Keliling = 2 x (15+8) = 46 cm." 
+        },
+        { 
+            q: "Bak 600 liter dikuras dengan debit 15 liter/menit. Berapa menit sampai kosong?", 
+            img: visuals.water, 
+            opts: ["40 menit", "30 menit", "45 menit", "60 menit"], 
+            corr: 0, 
+            expl: "Waktu = Volume : Debit = 600 : 15 = 40 menit." 
+        },
+        { 
+            q: "Tanah 0,5 hektare. Dibangun rumah 15 are dan kolam 200 m². Sisa tanah?", 
+            img: visuals.land, 
+            opts: ["3.300 m²", "3.500 m²", "2.800 m²", "4.650 m²"], 
+            corr: 0, 
+            expl: "0,5 ha = 5.000 m².<br>15 are = 1.500 m².<br>Sisa = 5.000 - 1.500 - 200 = 3.300 m²." 
+        },
+        { 
+            q: "Kubus rusuknya 12 cm. Berapa volumenya?", 
+            img: visuals.cube, 
+            opts: ["1.728 cm³", "144 cm³", "1.440 cm³", "36 cm³"], 
+            corr: 0, 
+            expl: "Volume = s x s x s = 12 x 12 x 12 = 1.728 cm³." 
+        },
+        { 
+            q: "Suhu 25°C. Dipanaskan naik 63°C. Didiamkan turun 18°C. Suhu sekarang?", 
+            img: visuals.temp, 
+            opts: ["70°C", "88°C", "56°C", "45°C"], 
+            corr: 0, 
+            expl: "25 + 63 - 18 = 88 - 18 = 70°C." 
+        },
+        { 
+            q: "Lingkaran diameter 28 cm. Berapa Luasnya? (π=22/7)", 
+            img: visuals.circle, 
+            opts: ["616 cm²", "154 cm²", "88 cm²", "2.464 cm²"], 
+            corr: 0, 
+            expl: "Jari-jari (r) = 14 cm.<br>Luas = 22/7 x 14 x 14 = 616 cm²." 
+        },
+        { 
+            q: "Mobil melaju 1 jam 20 menit, kecepatan 90 km/jam. Jarak?", 
+            img: visuals.bus, 
+            opts: ["120 km", "110 km", "90 km", "135 km"], 
+            corr: 0, 
+            expl: "1 jam 20 menit = 1 1/3 jam = 4/3 jam.<br>Jarak = 90 x 4/3 = 120 km." 
+        },
+        { 
+            q: "Akuarium balok (p=80, l=40, t=50 cm). Volume dalam liter?", 
+            img: visuals.cube, 
+            opts: ["160 liter", "16 liter", "1.600 liter", "170 liter"], 
+            corr: 0, 
+            expl: "Vol = 80x40x50 = 160.000 cm³.<br>Liter = 160.000 : 1000 = 160 liter." 
+        },
+        { 
+            q: "Gedung A: 1 abad 2 windu. Gedung B: 8 dasawarsa. Selisih?", 
+            img: visuals.age, 
+            opts: ["36 tahun", "22 tahun", "40 tahun", "34 tahun"], 
+            corr: 0, 
+            expl: "A = 100 + 16 = 116 th.<br>B = 80 th.<br>Selisih = 116 - 80 = 36 tahun." 
+        },
+        { 
+            q: "Jarak peta 5 cm. Skala 1:1.200.000. Jarak sebenarnya (km)?", 
+            img: visuals.map, 
+            opts: ["60 km", "600 km", "6 km", "240 km"], 
+            corr: 0, 
+            expl: "JS = 5 x 1.200.000 = 6.000.000 cm.<br>km = 6.000.000 : 100.000 = 60 km." 
+        },
+        { 
+            q: "Volume kubus 512 cm³. Luas permukaannya?", 
+            img: visuals.cube, 
+            opts: ["384 cm²", "64 cm²", "256 cm²", "512 cm²"], 
+            corr: 0, 
+            expl: "Rusuk = akar 3 dari 512 = 8 cm.<br>LP = 6 x 8 x 8 = 384 cm²." 
+        },
+        { 
+            q: "Truk 2,5 ton. Muatan: 8 kuintal beras + 500 kg gula. Berat truk kosong?", 
+            img: visuals.truck, 
+            opts: ["1.200 kg", "1.700 kg", "1.000 kg", "2.000 kg"], 
+            corr: 0, 
+            expl: "2500 - (800 + 500) = 2500 - 1300 = 1.200 kg." 
+        },
+        { 
+            q: "Belajar mulai 18.45 selesai 20.15. Berapa menit?", 
+            img: visuals.clock, 
+            opts: ["90 menit", "70 menit", "80 menit", "100 menit"], 
+            corr: 0, 
+            expl: "20.15 - 18.45 = 1 jam 30 menit.<br>Total = 60 + 30 = 90 menit." 
+        },
+        { 
+            q: "Keliling persegi 64 cm. Luasnya?", 
+            img: visuals.square, 
+            opts: ["256 cm²", "128 cm²", "64 cm²", "32 cm²"], 
+            corr: 0, 
+            expl: "Sisi = 64 : 4 = 16 cm.<br>Luas = 16 x 16 = 256 cm²." 
+        },
+        { 
+            q: "Debit 8 liter/menit. Waktu 1/4 jam. Volume?", 
+            img: visuals.water, 
+            opts: ["120 liter", "32 liter", "2 liter", "60 liter"], 
+            corr: 0, 
+            expl: "Waktu = 1/4 x 60 = 15 menit.<br>Vol = 8 x 15 = 120 liter." 
+        },
+        { 
+            q: "Segitiga alas 24 cm, tinggi 15 cm. Luasnya?", 
+            img: visuals.triangle, 
+            opts: ["180 cm²", "360 cm²", "90 cm²", "190 cm²"], 
+            corr: 0, 
+            expl: "Luas = 1/2 x 24 x 15 = 180 cm²." 
+        },
+        { 
+            q: "Panen 3 ton. Jual 12 kuintal, simpan 500 kg. Sisa?", 
+            img: visuals.harvest, 
+            opts: ["1.300 kg", "1.800 kg", "2.350 kg", "800 kg"], 
+            corr: 0, 
+            expl: "3000 - 1200 - 500 = 1.300 kg." 
+        },
+        { 
+            q: "Jarak 150 km. Berangkat 08.00, Kecepatan 50 km/jam. Tiba?", 
+            img: visuals.map, 
+            opts: ["11.00", "10.30", "12.00", "09.30"], 
+            corr: 0, 
+            expl: "Waktu = 150:50 = 3 jam.<br>Tiba = 08.00 + 3 = 11.00." 
+        },
+        { 
+            q: "Taman lingkaran jari-jari 21 m dipagar. Panjang pagar?", 
+            img: visuals.circle, 
+            opts: ["132 m", "66 m", "1.386 m", "44 m"], 
+            corr: 0, 
+            expl: "Pagar = Keliling.<br>K = 2 x 22/7 x 21 = 132 m." 
+        },
+        { 
+            q: "Lantai 2m x 2m dipasang keramik 20x20 cm. Butuh berapa?", 
+            img: visuals.tile, 
+            opts: ["100 buah", "10 buah", "200 buah", "400 buah"], 
+            corr: 0, 
+            expl: "Lantai = 40.000 cm².<br>Keramik = 400 cm².<br>Butuh = 40.000 : 400 = 100 buah." 
+        },
+        { 
+            q: "Volume tabung r=10 cm, t=25 cm. (π=3,14)", 
+            img: visuals.cylinder, 
+            opts: ["7.850 cm³", "785 cm³", "3.140 cm³", "1.570 cm³"], 
+            corr: 0, 
+            expl: "V = 3,14 x 10 x 10 x 25 = 7.850 cm³." 
+        },
+        { 
+            q: "Lari keliling lapangan 20m x 15m sebanyak 3 kali. Jarak?", 
+            img: visuals.run, 
+            opts: ["210 m", "70 m", "105 m", "300 m"], 
+            corr: 0, 
+            expl: "Keliling = 2 x (20+15) = 70 m.<br>Jarak = 3 x 70 = 210 m." 
+        },
+        { 
+            q: "Bibi 3 windu. Paman 5 lustrum. Selisih?", 
+            img: visuals.age, 
+            opts: ["Paman, selisih 1 th", "Bibi, selisih 1 th", "Paman, selisih 2 th", "Sama tua"], 
+            corr: 0, 
+            expl: "Bibi=24 th, Paman=25 th.<br>Paman lebih tua 1 tahun." 
+        },
+        { 
+            q: "Debit 300 liter/detik. Berapa m³ dalam 1 menit?", 
+            img: visuals.water, 
+            opts: ["18 m³", "180 m³", "3 m³", "5 m³"], 
+            corr: 0, 
+            expl: "1 menit = 60 detik.<br>Vol = 300 x 60 = 18.000 liter = 18 m³." 
+        },
+        { 
+            q: "Layang-layang d1=30 cm, d2=18 cm. Luas?", 
+            img: visuals.kite, 
+            opts: ["270 cm²", "540 cm²", "135 cm²", "48 cm²"], 
+            corr: 0, 
+            expl: "Luas = 1/2 x 30 x 18 = 270 cm²." 
+        },
+        { 
+            q: "Balok V=4.800 cm³, p=20, l=12. Tinggi?", 
+            img: visuals.cube, 
+            opts: ["20 cm", "24 cm", "15 cm", "30 cm"], 
+            corr: 0, 
+            expl: "Tinggi = V : (p x l) = 4800 : 240 = 20 cm." 
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const qText = document.getElementById('q-text');
+    const visualBox = document.getElementById('visual-box');
+    const optsList = document.getElementById('opts-list');
+    const feedArea = document.getElementById('feedback');
+    const feedContent = document.getElementById('feed-content');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress');
+
+    function loadQuestion() {
+        if(currentQ >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQ];
+        
+        // Update UI
+        document.getElementById('q-num').innerText = `DATA ${currentQ + 1} / ${questions.length}`;
+        progressBar.style.width = `${((currentQ) / questions.length) * 100}%`;
+        
+        qText.innerText = q.q;
+        visualBox.innerHTML = q.img;
+        
+        optsList.innerHTML = '';
+        feedArea.style.display = 'none';
+        nextBtn.style.display = 'none';
+
+        q.opts.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(idx, btn);
+            optsList.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIdx, btn) {
+        const q = questions[currentQ];
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        allBtns.forEach(b => b.disabled = true);
+
+        if(selectedIdx === q.corr) {
+            score++;
+            btn.classList.add('correct');
+        } else {
+            btn.classList.add('wrong');
+            allBtns[q.corr].classList.add('correct');
+        }
+
+        feedContent.innerHTML = q.expl;
+        feedArea.style.display = 'block';
+        nextBtn.style.display = 'block';
+        
+        // Auto Scroll
+        setTimeout(() => {
+            nextBtn.scrollIntoView({behavior: 'smooth', block: 'center'});
+        }, 100);
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        loadQuestion();
+        document.getElementById('header-el').scrollIntoView({behavior: 'smooth'});
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = Math.round((score / questions.length) * 100);
+    }
+
+    loadQuestion();
+
+</script>
+
+</body>
+</html>
